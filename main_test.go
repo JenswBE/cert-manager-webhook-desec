@@ -1,18 +1,17 @@
 package main
 
 import (
-	"context"
 	"encoding/json"
-	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
-	"slices"
+	"strings"
 	"testing"
 
 	"github.com/JenswBE/cert-manager-webhook-desec/desec"
-	"github.com/cert-manager/cert-manager/pkg/issuer/acme/dns/util"
 	acmetest "github.com/cert-manager/cert-manager/test/acme"
+	"github.com/miekg/dns"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -51,16 +50,33 @@ func TestRunsSuite(t *testing.T) {
 	}))
 	defer server.Close()
 
-	util.PreCheckDNS = func(ctx context.Context, fqdn, value string, nameservers []string, useAuthoritative bool) (bool, error) {
-		return slices.ContainsFunc(rrsets, func(rrset desec.RRSet) bool {
-			return rrset.Type == "TXT" && slices.Contains(rrset.Records, fmt.Sprintf(`"%s"`, value))
-		}), nil
-	}
+	// The cert-manager fixture resolves TXT records via real DNS, so answer from the fake rrsets.
+	dnsConn, err := net.ListenPacket("udp", "127.0.0.1:0")
+	assert.NoError(t, err)
+	dnsServer := &dns.Server{PacketConn: dnsConn, Handler: dns.HandlerFunc(func(w dns.ResponseWriter, r *dns.Msg) {
+		resp := new(dns.Msg)
+		resp.SetReply(r)
+		for _, rrset := range rrsets {
+			for _, record := range rrset.Records {
+				if r.Question[0].Qtype == dns.TypeTXT && rrset.Type == "TXT" {
+					resp.Answer = append(resp.Answer, &dns.TXT{
+						Hdr: dns.RR_Header{Name: r.Question[0].Name, Rrtype: dns.TypeTXT, Class: dns.ClassINET},
+						Txt: []string{strings.Trim(record, `"`)},
+					})
+				}
+			}
+		}
+		assert.NoError(t, w.WriteMsg(resp))
+	})}
+	go func() { assert.NoError(t, dnsServer.ActivateAndServe()) }()
+	defer func() { assert.NoError(t, dnsServer.Shutdown()) }()
 
 	fixture := acmetest.NewFixture(
 		&deSECDNSProviderSolver{BaseUrl: server.URL},
 		acmetest.SetResolvedZone("example.com."),
 		acmetest.SetAllowAmbientCredentials(false),
+		acmetest.SetDNSServer(dnsConn.LocalAddr().String()),
+		acmetest.SetUseAuthoritative(false),
 		acmetest.SetManifestPath("testdata/desec"),
 	)
 	// need to uncomment and  RunConformance delete runBasic and runExtended once https://github.com/cert-manager/cert-manager/pull/4835 is merged

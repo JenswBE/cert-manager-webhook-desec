@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"os"
 
-	extapi "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/rest"
@@ -17,6 +16,7 @@ import (
 	"github.com/cert-manager/cert-manager/pkg/acme/webhook/cmd"
 	cmmeta "github.com/cert-manager/cert-manager/pkg/apis/meta/v1"
 	"github.com/cert-manager/cert-manager/pkg/issuer/acme/dns/util"
+	"k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 )
 
 // GroupName is the API group name (should be unique cluster-wide)
@@ -185,7 +185,7 @@ func (c *deSECDNSProviderSolver) doAction(ch *v1alpha1.ChallengeRequest, action 
 
 // loadConfig is a small helper function that decodes JSON configuration into
 // the typed config struct.
-func loadConfig(jsonConfig *extapi.JSON) (deSECDNSProviderConfig, error) {
+func loadConfig(jsonConfig *v1.JSON) (deSECDNSProviderConfig, error) {
 	cfg := deSECDNSProviderConfig{}
 	// handle the 'base case' where no configuration has been provided
 	if jsonConfig == nil {

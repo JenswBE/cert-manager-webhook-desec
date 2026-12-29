@@ -4,8 +4,9 @@ go 1.27.4
 
 require (
 	github.com/cert-manager/cert-manager v1.22.0
+	github.com/miekg/dns v1.1.74
 	github.com/stretchr/testify v1.12.1
-	k8s.io/apiextensions-apiserver v0.38.0
+	k8s.io/apiextensions-api v0.38.0
 	k8s.io/apimachinery v0.38.0
 	k8s.io/client-go v0.38.0
 	k8s.io/klog/v2 v2.140.0
@@ -44,7 +45,6 @@ require (
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.35.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/kylelemons/godebug v1.1.0 // indirect
-	github.com/miekg/dns v1.1.74 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
 	github.com/pandatix/go-abnf v0.6.0 // indirect
 	github.com/pmezard/go-difflib v1.0.1-0.20181226105442-5d4384ee4fb2 // indirect
@@ -91,7 +91,7 @@ require (
 	gopkg.in/inf.v0 v0.9.1 // indirect
 	gopkg.in/natefinch/lumberjack.v2 v2.2.1 // indirect
 	k8s.io/api v0.38.0 // indirect
-	k8s.io/apiextensions-api v0.38.0 // indirect
+	k8s.io/apiextensions-apiserver v0.38.0 // indirect
 	k8s.io/apiserver v0.38.0 // indirect
 	k8s.io/component-base v0.38.0 // indirect
 	k8s.io/kms v0.38.0 // indirect
